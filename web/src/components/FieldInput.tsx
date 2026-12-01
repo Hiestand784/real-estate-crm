@@ -98,7 +98,20 @@ export function FieldInput({ field, values, onChange }: FieldInputProps) {
       )
       break
 
+    case 'secret':
+      control = (
+        <SecretInput
+          id={id}
+          name={field.key}
+          label={field.label}
+          value={value}
+          onChange={set}
+          autoComplete="off"
+        />
+      )
       break
+
+    case 'select':
     case 'select':
     case 'yesno': {
       const options = field.type === 'yesno' ? YESNO_OPTIONS : (field.options ?? [])

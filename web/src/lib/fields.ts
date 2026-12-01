@@ -205,6 +205,7 @@ export const FIELDS: FieldDef[] = [
   col('lockbox_code', 'Lock code', 'secret', PROPERTY, SELLER, {
     showIf: { key: 'lockbox_type', equals: 'combination_lock' },
   }),
+  col('has_hoa', 'HOA', 'yesno', PROPERTY, SELLER),
   col('hoa_amount', 'HOA amount', 'text', PROPERTY, SELLER, {
     showIf: { key: 'has_hoa', equals: 'true' },
     help: 'Include how often, e.g. $150/month.',
