@@ -1,4 +1,5 @@
 import type { FieldDef, FormValues, Option } from '../lib/fields'
+import { SecretInput } from './SecretInput'
 import { timeKey } from '../lib/fields'
 
 interface FieldInputProps {
@@ -97,6 +98,7 @@ export function FieldInput({ field, values, onChange }: FieldInputProps) {
       )
       break
 
+      break
     case 'select':
     case 'yesno': {
       const options = field.type === 'yesno' ? YESNO_OPTIONS : (field.options ?? [])

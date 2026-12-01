@@ -19,6 +19,7 @@ export type FieldType =
   | 'checkbox' // unchecked = null; with options, checking it reveals a choice (e.g. gas/electric)
   | 'computed'
   | 'heading' // a sub-heading inside a section; never saved
+  | 'secret'
 
 export interface Option {
   value: string
@@ -201,6 +202,9 @@ export const FIELDS: FieldDef[] = [
   col('square_feet', 'Total square feet', 'integer', PROPERTY, SELLER),
   col('annual_tax', 'Annual tax', 'money', PROPERTY, SELLER),
   col('lockbox_type', 'Lockbox type', 'select', PROPERTY, SELLER, { options: LOCKBOX_OPTIONS }),
+  col('lockbox_code', 'Lock code', 'secret', PROPERTY, SELLER, {
+    showIf: { key: 'lockbox_type', equals: 'combination_lock' },
+  }),
   col('hoa_amount', 'HOA amount', 'text', PROPERTY, SELLER, {
     showIf: { key: 'has_hoa', equals: 'true' },
     help: 'Include how often, e.g. $150/month.',
@@ -262,6 +266,9 @@ export const FIELDS: FieldDef[] = [
     store: 'none',
     compute: (v) => commissionAmount(v.sale_price, v.buyer_commission_rate),
   },
+  col('commission_payer', 'Party responsible for paying commission', 'select', PRICING, BOTH, {
+    options: PAYER_OPTIONS,
+  }),
   col('earnest_money_amount', 'Earnest money amount', 'money', PRICING, BOTH),
   col('referral', 'Referral', 'yesno', PRICING, BOTH),
   col('referral_company', 'Referral company', 'text', PRICING, BOTH, {
@@ -269,9 +276,6 @@ export const FIELDS: FieldDef[] = [
   }),
   col('referral_fee', 'Referral fee', 'text', PRICING, BOTH, {
     showIf: { key: 'referral', equals: 'true' },
-  }),
-  col('commission_payer', 'Party responsible for paying commission', 'select', PRICING, BOTH, {
-    options: PAYER_OPTIONS,
   }),
 
   // ---- Contract terms -------------------------------------------------------------
