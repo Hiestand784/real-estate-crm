@@ -106,12 +106,12 @@ export function FieldInput({ field, values, onChange }: FieldInputProps) {
           label={field.label}
           value={value}
           onChange={set}
-          autoComplete="off"
+          noAutofill
+          startShown
         />
       )
       break
 
-    case 'select':
     case 'select':
     case 'yesno': {
       const options = field.type === 'yesno' ? YESNO_OPTIONS : (field.options ?? [])

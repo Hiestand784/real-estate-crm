@@ -64,3 +64,7 @@ body {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+.masked {
+  -webkit-text-security: disc;
+}
