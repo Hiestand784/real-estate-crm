@@ -56,7 +56,11 @@ export interface Transaction {
   square_feet: number | null
   annual_tax: number | null
   lockbox_type: 'sentrilock' | 'combination_lock' | null
-  has_hoa: boolean | null // null = not answered yet
+  has_hoa: boolean | null
+  hoa_amount: string | null // seller side only
+  referral_company: string | null
+  referral_fee: string | null
+  lockbox_code: string | null // non-Sentri locks only
   hoa_bylaws_on_hand: boolean | null
 
   // Other party information
