@@ -292,7 +292,7 @@ export const FIELDS: FieldDef[] = [
     options: PAYER_OPTIONS,
     showIf: { key: 'home_warranty', equals: 'true' },
   }),
-  col('sold_as_is', 'Selling home as-is', 'yesno', TERMS, SELLER),
+  col('sold_as_is', 'Selling home as-is', 'yesno', TERMS, BOTH),
   col('possession', 'Possession', 'select', TERMS, BOTH, { options: POSSESSION_OPTIONS }),
   col('survey_waived', 'Survey waived', 'yesno', TERMS, BOTH),
   heading('items_included_heading', 'Items included', TERMS, BOTH),
