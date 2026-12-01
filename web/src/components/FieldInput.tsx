@@ -123,6 +123,8 @@ export function FieldInput({ field, values, onChange }: FieldInputProps) {
           inputMode="numeric"
           value={value}
           onChange={(e) => set(e.target.value)}
+          className="no-spin"
+          onWheel={(e) => e.currentTarget.blur()}
         />
       )
       break
