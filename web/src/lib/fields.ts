@@ -130,8 +130,8 @@ const LOAN_TYPE_OPTIONS: Option[] = [
 
 const POSSESSION_OPTIONS: Option[] = [
   BLANK,
-  { value: 'pre', label: 'Before closing (pre)' },
   { value: 'at', label: 'At closing (at)' },
+  { value: 'pre', label: 'Before closing (pre)' },
   { value: 'post', label: 'After closing (post)' },
 ]
 
@@ -201,7 +201,10 @@ export const FIELDS: FieldDef[] = [
   col('square_feet', 'Total square feet', 'integer', PROPERTY, SELLER),
   col('annual_tax', 'Annual tax', 'money', PROPERTY, SELLER),
   col('lockbox_type', 'Lockbox type', 'select', PROPERTY, SELLER, { options: LOCKBOX_OPTIONS }),
-  col('has_hoa', 'HOA', 'yesno', PROPERTY, SELLER),
+  col('hoa_amount', 'HOA amount', 'text', PROPERTY, SELLER, {
+    showIf: { key: 'has_hoa', equals: 'true' },
+    help: 'Include how often, e.g. $150/month.',
+  }),
 
   // ---- Other party information ----------------------------------------------------
   heading('other_agent_heading_seller', "Seller's agent", OTHER, BUYER),
@@ -259,10 +262,17 @@ export const FIELDS: FieldDef[] = [
     store: 'none',
     compute: (v) => commissionAmount(v.sale_price, v.buyer_commission_rate),
   },
+  col('earnest_money_amount', 'Earnest money amount', 'money', PRICING, BOTH),
+  col('referral', 'Referral', 'yesno', PRICING, BOTH),
+  col('referral_company', 'Referral company', 'text', PRICING, BOTH, {
+    showIf: { key: 'referral', equals: 'true' },
+  }),
+  col('referral_fee', 'Referral fee', 'text', PRICING, BOTH, {
+    showIf: { key: 'referral', equals: 'true' },
+  }),
   col('commission_payer', 'Party responsible for paying commission', 'select', PRICING, BOTH, {
     options: PAYER_OPTIONS,
   }),
-  col('earnest_money_amount', 'Earnest money amount', 'money', PRICING, BOTH),
 
   // ---- Contract terms -------------------------------------------------------------
   col('payment_method', 'Payment method', 'select', TERMS, BUYER, {
@@ -280,7 +290,6 @@ export const FIELDS: FieldDef[] = [
   col('sold_as_is', 'Selling home as-is', 'yesno', TERMS, SELLER),
   col('possession', 'Possession', 'select', TERMS, BOTH, { options: POSSESSION_OPTIONS }),
   col('survey_waived', 'Survey waived', 'yesno', TERMS, BOTH),
-  col('referral', 'Referral', 'yesno', TERMS, BOTH),
   heading('items_included_heading', 'Items included', TERMS, BOTH),
   col('incl_refrigerator', 'Refrigerator', 'checkbox', TERMS, BOTH),
   col('incl_dishwasher', 'Dishwasher', 'checkbox', TERMS, BOTH),
