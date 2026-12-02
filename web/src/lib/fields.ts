@@ -203,6 +203,7 @@ export const FIELDS: FieldDef[] = [
   // ---- Property -------------------------------------------------------------
   col('property_address', 'Street address', 'text', PROPERTY, BOTH, { required: true }),
   col('city', 'City', 'text', PROPERTY, BOTH),
+  col('township', 'Township', 'text', PROPERTY, BOTH),
   col('county', 'County', 'text', PROPERTY, BOTH),
   col('zip_code', 'Zip code', 'text', PROPERTY, BOTH),
   col('parcel_id', 'Parcel ID', 'text', PROPERTY, BOTH),

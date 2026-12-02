@@ -53,6 +53,7 @@ export interface Transaction {
   // Property
   property_address: string // street address
   city: string | null
+  township: string | null
   county: string | null
   zip_code: string | null
   parcel_id: string | null
