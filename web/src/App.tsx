@@ -5,6 +5,7 @@ import { MfaGate } from './components/MfaGate'
 import { Layout } from './components/Layout'
 import { NewTransactionPage } from './pages/NewTransactionPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { TransactionPage } from './pages/TransactionPage'
 
 function App() {
   const { session, loading } = useSession()
@@ -18,6 +19,7 @@ function App() {
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
           <Route path="transactions/new" element={<NewTransactionPage />} />
+          <Route path="transactions/:id" element={<TransactionPage />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Route>
       </Routes>
