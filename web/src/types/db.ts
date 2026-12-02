@@ -33,6 +33,10 @@ export type PaymentMethod =
 
 export type LoanType = 'conventional' | 'insured_conventional' | 'fha' | 'va' | 'usda'
 
+export type SaleType =
+  | 'auction' | 'estate' | 'lease' | 'private_seller'
+  | 'reo' | 'short' | 'trade_exchange' | 'traditional'
+
 export interface Transaction {
   id: string
   owner_id: string
@@ -41,11 +45,14 @@ export interface Transaction {
   acceptance_date: string | null
   created_at: string
   status: TransactionStatus
+  seller_concessions_for: string | null
+  referral_company_address: string | null
+  sale_type: SaleType // never null; default to 'traditional'
   color: CalendarColor | null // null = no color picked
 
   // Property
   property_address: string // street address
-  township: string | null
+  city: string | null
   county: string | null
   zip_code: string | null
   parcel_id: string | null

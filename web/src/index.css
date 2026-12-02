@@ -68,3 +68,15 @@ body {
 .masked {
   -webkit-text-security: disc;
 }
+
+/* Pending information sheet: label and value on one line */
+.sheet dl div {
+  display: flex;
+  gap: 0.5rem;
+}
+.sheet dt {
+  font-weight: 600;
+}
+.sheet dd {
+  margin: 0;
+}

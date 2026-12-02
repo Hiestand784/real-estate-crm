@@ -120,6 +120,17 @@ const PAYMENT_METHOD_OPTIONS: Option[] = [
   { value: 'other', label: 'Other' },
 ]
 
+const SALE_TYPE_OPTIONS: Option[] = [
+  { value: 'traditional', label: 'Traditional' },
+  { value: 'auction', label: 'Auction' },
+  { value: 'estate', label: 'Estate' },
+  { value: 'lease', label: 'Lease' },
+  { value: 'private_seller', label: 'Private seller' },
+  { value: 'reo', label: 'REO' },
+  { value: 'short', label: 'Short sale' },
+  { value: 'trade_exchange', label: 'Trade/exchange' },
+]
+
 const LOAN_TYPE_OPTIONS: Option[] = [
   BLANK,
   { value: 'conventional', label: 'Conventional' },
@@ -191,7 +202,7 @@ const NOTES = 'Notes'
 export const FIELDS: FieldDef[] = [
   // ---- Property -------------------------------------------------------------
   col('property_address', 'Street address', 'text', PROPERTY, BOTH, { required: true }),
-  col('township', 'Township', 'text', PROPERTY, BOTH),
+  col('city', 'City', 'text', PROPERTY, BOTH),
   col('county', 'County', 'text', PROPERTY, BOTH),
   col('zip_code', 'Zip code', 'text', PROPERTY, BOTH),
   col('parcel_id', 'Parcel ID', 'text', PROPERTY, BOTH),
@@ -247,6 +258,7 @@ export const FIELDS: FieldDef[] = [
   col('seller_concessions_value', 'Seller concessions: value', 'money', PRICING, BOTH, {
     help: 'Percentage or dollar amount, match the type above.',
   }),
+  col('seller_concessions_for', 'Seller concessions: for', 'text', PRICING, BOTH),
   col('seller_commission_rate', 'Listing broker commission (%)', 'percent', PRICING, SELLER),
   col('buyer_commission_rate', 'Buying broker commission (%)', 'percent', PRICING, BOTH),
   {
@@ -278,6 +290,9 @@ export const FIELDS: FieldDef[] = [
   col('referral_fee', 'Referral fee', 'text', PRICING, BOTH, {
     showIf: { key: 'referral', equals: 'true' },
   }),
+  col('referral_company_address', 'Referral company address', 'textarea', PRICING, BOTH, {
+    showIf: { key: 'referral', equals: 'true' },
+  }),
 
   // ---- Contract terms -------------------------------------------------------------
   col('payment_method', 'Payment method', 'select', TERMS, BUYER, {
@@ -294,6 +309,7 @@ export const FIELDS: FieldDef[] = [
   }),
   col('sold_as_is', 'Selling home as-is', 'yesno', TERMS, BOTH),
   col('possession', 'Possession', 'select', TERMS, BOTH, { options: POSSESSION_OPTIONS }),
+  col('sale_type', 'Type of sale', 'select', TERMS, BOTH, { options: SALE_TYPE_OPTIONS }),
   col('survey_waived', 'Survey waived', 'yesno', TERMS, BOTH),
   heading('items_included_heading', 'Items included', TERMS, BOTH),
   col('incl_refrigerator', 'Refrigerator', 'checkbox', TERMS, BOTH),

@@ -1,15 +1,19 @@
+import { FIELDS, timeKey } from '../lib/fields'
+import { FieldInput } from '../components/FieldInput'
+import { TransactionReport } from '../components/TransactionReport'
+import { transactionReportGroups } from '../lib/transactionReport'
+import { supabase } from '../lib/supabase'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { supabase } from '../lib/supabase'
-import { FIELDS, timeKey } from '../lib/fields'
 import type { FieldDef, FormValues } from '../lib/fields'
-import { FieldInput } from '../components/FieldInput'
 import type { Client, Side } from '../types/db'
 
 type ClientMode = 'existing' | 'new'
 type ColumnValue = string | number | boolean | null
 
-const EMPTY_VALUES: FormValues = {}
+// Starting values for a new deal. A select with no blank option needs one here:
+// otherwise it *shows* its first option while the state is still '' (saved as null).
+const EMPTY_VALUES: FormValues = { sale_type: 'traditional' }
 const EMPTY_CLIENT = { full_name: '', email: '', phone: '' }
 
 // Turn what was typed into the right JSON type. Blank means "not answered": null.
@@ -79,15 +83,19 @@ export function NewTransactionPage() {
   // Fields that apply to this side AND whose "show if" condition is met
   const visibleFields: FieldDef[] = side
     ? FIELDS.filter(
-        (f) => f.sides.includes(side) && (!f.showIf || values[f.showIf.key] === f.showIf.equals),
-      )
+      (f) => f.sides.includes(side) && (!f.showIf || values[f.showIf.key] === f.showIf.equals),
+    )
     : []
 
   // Group by section, keeping the order they appear in the list
   const sections = visibleFields.reduce<Record<string, FieldDef[]>>((acc, f) => {
-    ;(acc[f.section] ??= []).push(f)
+    ; (acc[f.section] ??= []).push(f)
     return acc
   }, {})
+
+  // Whichever client is filled in: the chosen existing one, or the new one being typed
+  const reportClient =
+    clientMode === 'existing' ? (clients.find((c) => c.id === clientId) ?? null) : newClient
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -150,10 +158,10 @@ export function NewTransactionPage() {
       new_client:
         clientMode === 'new'
           ? {
-              full_name: newClient.full_name.trim(),
-              email: newClient.email.trim(),
-              phone: newClient.phone.trim(),
-            }
+            full_name: newClient.full_name.trim(),
+            email: newClient.email.trim(),
+            phone: newClient.phone.trim(),
+          }
           : null,
       transaction,
       key_dates: keyDates,
@@ -284,6 +292,13 @@ export function NewTransactionPage() {
             ))}
           </details>
         ))}
+
+        {side && (
+          <details>
+            <summary>Transaction report</summary>
+            <TransactionReport groups={transactionReportGroups(side, values, reportClient)} />
+          </details>
+        )}
 
         <button type="submit" disabled={saving}>
           {saving ? 'Saving…' : 'Save transaction'}
