@@ -69,14 +69,22 @@ body {
   -webkit-text-security: disc;
 }
 
-/* Pending information sheet: label and value on one line */
-.sheet dl div {
+/* Transaction report: one label/value per line, ruled blocks like the paper sheet */
+.report dl {
+  margin: 0;
+}
+.report dl + dl {
+  border-top: 2px solid currentColor;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+.report dl div {
   display: flex;
   gap: 0.5rem;
 }
-.sheet dt {
+.report dt {
   font-weight: 600;
 }
-.sheet dd {
+.report dd {
   margin: 0;
 }
