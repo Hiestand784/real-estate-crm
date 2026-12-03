@@ -89,8 +89,8 @@ function concessions(v: FormValues): string {
 
 const HELD_BY: Record<string, string> = {
     title_company: 'Title Co',
-    listing_broker: 'LO',
-    selling_broker: 'SO',
+    listing_broker: 'Listing Broker',
+    selling_broker: 'Selling Broker',
 }
 
 const LOAN_TO_HOW_SOLD: Record<string, string> = {

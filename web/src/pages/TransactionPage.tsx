@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { fetchTransaction } from '../lib/transaction'
-import type { TransactionDetail } from '../lib/transaction'
+import { fetchTransaction, rowToFormValues } from '../lib/transaction'
 import { Pip } from '../components/Pip'
+import { transactionReportGroups } from '../lib/transactionReport'
+import { TransactionReport } from '../components/TransactionReport'
+import type { TransactionDetail } from '../lib/transaction'
 
 // One state value that can only be in one shape at a time.
 // Each result remembers which id it belongs to (see the loading check below).
@@ -61,6 +63,8 @@ export function TransactionPage() {
                 {t.client?.full_name ?? 'No client'} · {t.side === 'buyer' ? 'Buyer' : 'Seller'} side ·{' '}
                 {t.status === 'active' ? 'Active' : 'Closed'}
             </p>
+            <h2>Transaction report</h2>
+            <TransactionReport groups={transactionReportGroups(t.side, rowToFormValues(t), t.client)} />
         </section>
     )
 }
