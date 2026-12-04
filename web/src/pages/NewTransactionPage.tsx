@@ -1,10 +1,10 @@
-import { FIELDS, timeKey } from '../lib/fields'
+import { fieldsFor, groupBySection, timeKey } from '../lib/fields'
 import { FieldInput } from '../components/FieldInput'
 import { TransactionReport } from '../components/TransactionReport'
 import { transactionReportGroups } from '../lib/transactionReport'
 import { supabase } from '../lib/supabase'
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SyntheticEvent } from 'react'
 import type { FieldDef, FormValues } from '../lib/fields'
 import type { Client, Side } from '../types/db'
 
@@ -81,23 +81,14 @@ export function NewTransactionPage() {
   }
 
   // Fields that apply to this side AND whose "show if" condition is met
-  const visibleFields: FieldDef[] = side
-    ? FIELDS.filter(
-      (f) => f.sides.includes(side) && (!f.showIf || values[f.showIf.key] === f.showIf.equals),
-    )
-    : []
-
-  // Group by section, keeping the order they appear in the list
-  const sections = visibleFields.reduce<Record<string, FieldDef[]>>((acc, f) => {
-    ; (acc[f.section] ??= []).push(f)
-    return acc
-  }, {})
+  const visibleFields: FieldDef[] = side ? fieldsFor(side, values) : []
+  const sections = groupBySection(visibleFields)
 
   // Whichever client is filled in: the chosen existing one, or the new one being typed
   const reportClient =
     clientMode === 'existing' ? (clients.find((c) => c.id === clientId) ?? null) : newClient
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
 

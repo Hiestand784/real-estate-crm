@@ -4,6 +4,7 @@ import { setKeyDateDone } from '../lib/dashboard'
 import { fetchTransaction, rowToFormValues, timelineItems, withKeyDateDone } from '../lib/transaction'
 import { KeyDateTimeline } from '../components/KeyDateTimeline'
 import { Pip } from '../components/Pip'
+import { TransactionDetails } from '../components/TransactionDetails'
 import { transactionReportGroups } from '../lib/transactionReport'
 import { TransactionReport } from '../components/TransactionReport'
 import type { TransactionDetail } from '../lib/transaction'
@@ -77,6 +78,7 @@ export function TransactionPage() {
     }
 
     const t = loaded.transaction
+    const values = rowToFormValues(t)
     return (
         <section>
             <h1>
@@ -88,11 +90,15 @@ export function TransactionPage() {
             </p>
 
             <h2>Key dates</h2>
+            <h2>Key dates</h2>
             {saveError && <p role="alert">{saveError}</p>}
             <KeyDateTimeline items={timelineItems(t)} busyId={busyId} onSetDone={handleSetDone} />
 
+            <h2>Details</h2>
+            <TransactionDetails side={t.side} values={values} />
+
             <h2>Transaction report</h2>
-            <TransactionReport groups={transactionReportGroups(t.side, rowToFormValues(t), t.client)} />
+            <TransactionReport groups={transactionReportGroups(t.side, values, t.client)} />
         </section>
     )
 }

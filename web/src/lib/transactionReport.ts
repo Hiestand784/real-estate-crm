@@ -1,11 +1,11 @@
 import { FIELDS } from './fields'
+import { BLANK, money, percent, yesNo } from './format'
 import type { FormValues } from './fields'
 import type { Side } from '../types/db'
 
-// The "transaction report": the office's Pending Information Sheet as one list,
+// The "transaction report": the office's Pending Information Sheet as a list,
 // filled from what the form already tracks so she can copy it over at a glance.
-// Labels follow the paper sheet. Anything this deal's side doesn't track shows
-// "—" and she fills it in herself.
+// Labels follow the paper sheet. Anything this deal's side doesn't track shows "—"
 
 export interface ReportRow {
     label: string
@@ -27,27 +27,8 @@ interface Party {
     email: string | null | undefined
 }
 
-const BLANK = '—'
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-
 function plain(raw: string | null | undefined): string {
     return raw?.trim() || BLANK
-}
-
-function money(raw: string | undefined): string {
-    if (!raw) return BLANK
-    const n = Number(raw)
-    return Number.isNaN(n) ? raw : usd.format(n)
-}
-
-function percent(raw: string | undefined): string {
-    return raw ? `${raw}%` : BLANK
-}
-
-function yesNo(raw: string | undefined): string {
-    if (raw === 'true') return 'Yes'
-    if (raw === 'false') return 'No'
-    return BLANK
 }
 
 // '2026-11-20' -> '11/20/2026', the way it's written on the sheet.

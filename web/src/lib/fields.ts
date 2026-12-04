@@ -364,3 +364,19 @@ export const FIELDS: FieldDef[] = [
   // ---- Notes -----------------------------------------------------------------------
   col('general_notes', 'Notes', 'textarea', NOTES, BOTH, { hideLabel: true }),
 ]
+
+// The fields this deal shows: its side's fields, minus any whose showIf
+// isn't met. The form, the details view and the update all use this.
+export function fieldsFor(side: Side, values: FormValues): FieldDef[] {
+  return FIELDS.filter(
+    (f) => f.sides.includes(side) && (!f.showIf || values[f.showIf.key] === f.showIf.equals),
+  )
+}
+
+// Group by section, keeping the order they appear in FIELDS
+export function groupBySection(fields: FieldDef[]): Record<string, FieldDef[]> {
+  return fields.reduce<Record<string, FieldDef[]>>((acc, f) => {
+    ; (acc[f.section] ??= []).push(f)
+    return acc
+  }, {})
+}
