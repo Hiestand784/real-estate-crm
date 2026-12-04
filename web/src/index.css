@@ -88,3 +88,8 @@ body {
 .report dd {
   margin: 0;
 }
+
+/* Done dates on a deal: muted but still readable */
+.timeline-done {
+  color: #6b7280;
+}

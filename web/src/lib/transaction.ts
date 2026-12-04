@@ -1,7 +1,10 @@
 import { supabase } from './supabase'
-import type { Client, KeyDate, Transaction } from '../types/db'
+import { daysUntil, todayString, warningLevel } from './dates'
 import { FIELDS, timeKey } from './fields'
+import { keyDateLabel } from './dashboard'
+import type { Client, KeyDate, Transaction } from '../types/db'
 import type { FormValues } from './fields'
+import type { WarningLevel } from './dates'
 
 // Same Pick<> idea as dashboard.ts, but this page uses every column of the
 // transaction, so it gets the whole Transaction type.
@@ -61,4 +64,49 @@ export function rowToFormValues(t: TransactionDetail): FormValues {
     }
 
     return values
+}
+
+export interface TimelineItem {
+    keyDateId: string
+    label: string
+    dueDate: string
+    dueTime: string | null
+    days: number
+    level: WarningLevel | null // null = no warning (or already done)
+    done: boolean
+}
+
+// Every key date on the deal, done or not, in date order.
+export function timelineItems(t: TransactionDetail, today: string = todayString()): TimelineItem[] {
+    return t.key_dates
+        .map((d) => ({
+            keyDateId: d.id,
+            // 'other' dates carry their own name; the rest use the form's label
+            label: d.kind === 'other' ? (d.label ?? 'Other date') : keyDateLabel(d.kind),
+            dueDate: d.due_date,
+            dueTime: d.due_time,
+            days: daysUntil(d.due_date, today),
+            level: warningLevel(d.kind, d.due_date, d.completed_at, today),
+            done: d.completed_at !== null,
+        }))
+        .sort(
+            (a, b) =>
+                // By date; on the same day, untimed first, then by time
+                a.dueDate.localeCompare(b.dueDate) || (a.dueTime ?? '').localeCompare(b.dueTime ?? ''),
+        )
+}
+
+// A copy of the deal with one key date marked done or not done.
+// A copy, never a change to the original: React only re-renders on a new object.
+export function withKeyDateDone(
+    t: TransactionDetail,
+    keyDateId: string,
+    done: boolean,
+): TransactionDetail {
+    return {
+        ...t,
+        key_dates: t.key_dates.map((d) =>
+            d.id === keyDateId ? { ...d, completed_at: done ? new Date().toISOString() : null } : d,
+        ),
+    }
 }

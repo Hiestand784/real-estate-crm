@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatDate, relativeDays } from '../lib/dates'
+import { warningText } from '../lib/dates'
 import type { ComingUpItem } from '../lib/dashboard'
 import { Pip } from './Pip'
 
@@ -7,12 +8,6 @@ interface ComingUpListProps {
   items: ComingUpItem[]
   busyId: string | null // the date being saved right now, if any
   onSetDone: (keyDateId: string, done: boolean) => void
-}
-
-// The words carry the meaning; the badge color only backs them up.
-function badgeText(item: ComingUpItem): string {
-  if (item.level === 'yellow') return 'Due soon'
-  return item.days < 0 ? 'Overdue' : 'Urgent'
 }
 
 export function ComingUpList({ items, busyId, onSetDone }: ComingUpListProps) {
@@ -44,7 +39,7 @@ export function ComingUpList({ items, busyId, onSetDone }: ComingUpListProps) {
                 {item.done ? (
                   'Done ✓'
                 ) : (
-                  <span className={`badge badge-${item.level}`}>{badgeText(item)}</span>
+                  <span className={`badge badge-${item.level}`}>{warningText(item.level, item.days)}</span>
                 )}
               </td>
               <td>{item.label}</td>

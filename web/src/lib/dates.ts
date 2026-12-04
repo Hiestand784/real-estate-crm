@@ -82,3 +82,18 @@ export function relativeDays(days: number): string {
   if (days < 0) return `${-days} days overdue`
   return `In ${days} days`
 }
+
+// Badge words for a warning. Shared by the dashboard and the deal timeline.
+export function warningText(level: WarningLevel, days: number): string {
+  if (level === 'yellow') return 'Due soon'
+  return days < 0 ? 'Overdue' : 'Urgent'
+}
+
+// 24 hour to 12 hour time
+export function formatTime(time: string): string {
+  const [h, m] = time.split(':').map(Number)
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}

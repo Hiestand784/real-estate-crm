@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { fetchTransaction, rowToFormValues } from '../lib/transaction'
+import { setKeyDateDone } from '../lib/dashboard'
+import { fetchTransaction, rowToFormValues, timelineItems, withKeyDateDone } from '../lib/transaction'
+import { KeyDateTimeline } from '../components/KeyDateTimeline'
 import { Pip } from '../components/Pip'
 import { transactionReportGroups } from '../lib/transactionReport'
 import { TransactionReport } from '../components/TransactionReport'
@@ -16,6 +18,8 @@ type Loaded =
 export function TransactionPage() {
     const { id = '' } = useParams<{ id: string }>()
     const [loaded, setLoaded] = useState<Loaded | null>(null)
+    const [busyId, setBusyId] = useState<string | null>(null)
+    const [saveError, setSaveError] = useState<string | null>(null)
 
     useEffect(() => {
         let cancelled = false
@@ -33,6 +37,25 @@ export function TransactionPage() {
             cancelled = true
         }
     }, [id])
+
+    async function handleSetDone(keyDateId: string, done: boolean) {
+        setBusyId(keyDateId)
+        setSaveError(null)
+        const ok = await setKeyDateDone(keyDateId, done)
+        setBusyId(null)
+
+        if (!ok) {
+            setSaveError('Could not save that change. Nothing was changed, so you can try again.')
+            return
+        }
+
+        // Saved: change our copy instead of loading the whole deal again
+        setLoaded((prev) =>
+            prev?.status === 'ready'
+                ? { ...prev, transaction: withKeyDateDone(prev.transaction, keyDateId, done) }
+                : prev,
+        )
+    }
 
     // No result yet, or the result is for a different id (she moved from one
     // deal to another): still loading. Worked out, not stored.
@@ -63,6 +86,11 @@ export function TransactionPage() {
                 {t.client?.full_name ?? 'No client'} · {t.side === 'buyer' ? 'Buyer' : 'Seller'} side ·{' '}
                 {t.status === 'active' ? 'Active' : 'Closed'}
             </p>
+
+            <h2>Key dates</h2>
+            {saveError && <p role="alert">{saveError}</p>}
+            <KeyDateTimeline items={timelineItems(t)} busyId={busyId} onSetDone={handleSetDone} />
+
             <h2>Transaction report</h2>
             <TransactionReport groups={transactionReportGroups(t.side, rowToFormValues(t), t.client)} />
         </section>
