@@ -88,6 +88,9 @@ export function TransactionPage() {
                 {t.client?.full_name ?? 'No client'} · {t.side === 'buyer' ? 'Buyer' : 'Seller'} side ·{' '}
                 {t.status === 'active' ? 'Active' : 'Closed'}
             </p>
+            <p>
+                <a href="#transaction-report">Jump to transaction report</a>
+            </p>
 
             <h2>Key dates</h2>
             <h2>Key dates</h2>
@@ -97,7 +100,7 @@ export function TransactionPage() {
             <h2>Details</h2>
             <TransactionDetails side={t.side} values={values} />
 
-            <h2>Transaction report</h2>
+            <h2 id="transaction-report">Transaction report</h2>
             <TransactionReport groups={transactionReportGroups(t.side, values, t.client)} />
         </section>
     )
