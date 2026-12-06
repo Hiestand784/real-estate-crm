@@ -93,7 +93,6 @@ export function TransactionPage() {
             </p>
 
             <h2>Key dates</h2>
-            <h2>Key dates</h2>
             {saveError && <p role="alert">{saveError}</p>}
             <KeyDateTimeline items={timelineItems(t)} busyId={busyId} onSetDone={handleSetDone} />
 

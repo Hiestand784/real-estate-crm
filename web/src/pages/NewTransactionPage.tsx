@@ -1,4 +1,5 @@
-import { fieldsFor, groupBySection, timeKey } from '../lib/fields'
+import { buildDealPayload } from '../lib/payload'
+import { fieldsFor, groupBySection } from '../lib/fields'
 import { FieldInput } from '../components/FieldInput'
 import { TransactionReport } from '../components/TransactionReport'
 import { transactionReportGroups } from '../lib/transactionReport'
@@ -9,31 +10,11 @@ import type { FieldDef, FormValues } from '../lib/fields'
 import type { Client, Side } from '../types/db'
 
 type ClientMode = 'existing' | 'new'
-type ColumnValue = string | number | boolean | null
 
 // Starting values for a new deal. A select with no blank option needs one here:
 // otherwise it *shows* its first option while the state is still '' (saved as null).
 const EMPTY_VALUES: FormValues = { sale_type: 'traditional' }
 const EMPTY_CLIENT = { full_name: '', email: '', phone: '' }
-
-// Turn what was typed into the right JSON type. Blank means "not answered": null.
-function columnValue(field: FieldDef, raw: string): ColumnValue {
-  const v = raw.trim()
-  if (v === '') return null
-  switch (field.type) {
-    case 'integer':
-    case 'money':
-    case 'percent':
-      return Number(v)
-    case 'yesno':
-      return v === 'true'
-    case 'checkbox':
-      // Simple items save true; items with a type save 'included' or the type
-      return field.options?.length ? v : true
-    default:
-      return v
-  }
-}
 
 export function NewTransactionPage() {
   const [side, setSide] = useState<Side | null>(null)
@@ -101,48 +82,12 @@ export function NewTransactionPage() {
       setError('Enter the client’s name.')
       return
     }
-    const missing = visibleFields.find((f) => f.required && text(f.key) === '')
-    if (missing) {
-      setError(`${missing.label} is required.`)
+
+    const result = buildDealPayload(side, values)
+    if (!result.ok) {
+      setError(result.error)
       return
     }
-
-    // Build the transaction object from the visible column fields only,
-    // so hidden fields never leak stale values into the save.
-    const transaction: Record<string, ColumnValue> = { side }
-    visibleFields
-      .filter((f) => f.store === 'column')
-      .forEach((f) => {
-        transaction[f.key] = columnValue(f, values[f.key] ?? '')
-      })
-
-    // Concession type and value go together (the database requires it too)
-    const hasType = transaction.seller_concessions_type != null
-    const hasValue = transaction.seller_concessions_value != null
-    if (hasType !== hasValue) {
-      setError('Enter both the concession type and its value, or neither.')
-      return
-    }
-
-    const dateFields = visibleFields.filter((f) => f.store === 'key_date')
-
-    // A time with no date would be silently dropped, so stop and say so
-    const timeOnly = dateFields.find(
-      (f) => f.type === 'datetime' && text(timeKey(f.key)) !== '' && text(f.key) === '',
-    )
-    if (timeOnly) {
-      setError(`${timeOnly.label}: enter a date to go with the time.`)
-      return
-    }
-
-    const keyDates = dateFields
-      .filter((f) => text(f.key) !== '')
-      .map((f) => ({
-        kind: f.kind,
-        due_date: text(f.key),
-        // Only datetime fields have a time; blank time is saved as null
-        due_time: f.type === 'datetime' ? text(timeKey(f.key)) || null : null,
-      }))
 
     const payload = {
       client_id: clientMode === 'existing' ? clientId : null,
@@ -154,8 +99,8 @@ export function NewTransactionPage() {
             phone: newClient.phone.trim(),
           }
           : null,
-      transaction,
-      key_dates: keyDates,
+      transaction: { side, ...result.transaction },
+      key_dates: result.keyDates,
     }
 
     setSaving(true)
