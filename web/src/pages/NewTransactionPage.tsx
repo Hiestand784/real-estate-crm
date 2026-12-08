@@ -1,5 +1,5 @@
 import { buildDealPayload } from '../lib/payload'
-import { DealFieldSections } from '../components/DealFieldSelections'
+import { DealFieldSections } from '../components/DealFieldSections'
 import { TransactionReport } from '../components/TransactionReport'
 import { transactionReportGroups } from '../lib/transactionReport'
 import { supabase } from '../lib/supabase'
