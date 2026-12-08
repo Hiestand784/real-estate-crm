@@ -1,12 +1,11 @@
 import { buildDealPayload } from '../lib/payload'
-import { fieldsFor, groupBySection } from '../lib/fields'
-import { FieldInput } from '../components/FieldInput'
+import { DealFieldSections } from '../components/DealFieldSelections'
 import { TransactionReport } from '../components/TransactionReport'
 import { transactionReportGroups } from '../lib/transactionReport'
 import { supabase } from '../lib/supabase'
 import { useEffect, useState } from 'react'
 import type { SyntheticEvent } from 'react'
-import type { FieldDef, FormValues } from '../lib/fields'
+import type { FormValues } from '../lib/fields'
 import type { Client, Side } from '../types/db'
 
 type ClientMode = 'existing' | 'new'
@@ -60,10 +59,6 @@ export function NewTransactionPage() {
   function text(key: string): string {
     return (values[key] ?? '').trim()
   }
-
-  // Fields that apply to this side AND whose "show if" condition is met
-  const visibleFields: FieldDef[] = side ? fieldsFor(side, values) : []
-  const sections = groupBySection(visibleFields)
 
   // Whichever client is filled in: the chosen existing one, or the new one being typed
   const reportClient =
@@ -220,14 +215,7 @@ export function NewTransactionPage() {
           )}
         </fieldset>
 
-        {Object.entries(sections).map(([name, fields], index) => (
-          <details key={name} open={index === 0}>
-            <summary>{name}</summary>
-            {fields.map((f) => (
-              <FieldInput key={f.key} field={f} values={values} onChange={handleChange} />
-            ))}
-          </details>
-        ))}
+        <DealFieldSections side={side} values={values} onChange={handleChange} />
 
         {side && (
           <details>
