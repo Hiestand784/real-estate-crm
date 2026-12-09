@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { setKeyDateDone } from '../lib/dashboard'
-import { rowToFormValues, timelineItems, withKeyDateDone } from '../lib/transaction'
+import { rowToFormValues, setTransactionStatus, timelineItems, withKeyDateDone, } from '../lib/transaction'
 import { KeyDateTimeline } from '../components/KeyDateTimeline'
 import { Pip } from '../components/Pip'
 import { TransactionDetails } from '../components/TransactionDetails'
 import { transactionReportGroups } from '../lib/transactionReport'
 import { TransactionReport } from '../components/TransactionReport'
 import { useTransaction } from '../hooks/useTransaction'
+import type { TransactionStatus } from '../types/db'
 
 // One state value that can only be in one shape at a time.
 // Each result remembers which id it belongs to (see the loading check below).
@@ -16,6 +17,8 @@ export function TransactionPage() {
     const { id = '' } = useParams<{ id: string }>()
     const [busyId, setBusyId] = useState<string | null>(null)
     const [saveError, setSaveError] = useState<string | null>(null)
+    const [statusBusy, setStatusBusy] = useState(false)
+    const [statusError, setStatusError] = useState<string | null>(null)
     const { loaded, update } = useTransaction(id)
 
     async function handleSetDone(keyDateId: string, done: boolean) {
@@ -31,6 +34,24 @@ export function TransactionPage() {
 
         // Saved: change our copy instead of loading the whole deal again
         update((t) => withKeyDateDone(t, keyDateId, done))
+    }
+
+    async function handleSetStatus(status: TransactionStatus) {
+        if (statusBusy) return // a second click while saving does nothing
+        // Remember which deal this save is for: by the time it finishes she
+        // may have moved to another deal, and that one must not change.
+        const dealId = id
+        setStatusBusy(true)
+        setStatusError(null)
+        const ok = await setTransactionStatus(dealId, status)
+        setStatusBusy(false)
+
+        if (!ok) {
+            setStatusError('Could not save that change. Nothing was changed, so you can try again.')
+            return
+        }
+
+        update((t) => (t.id === dealId ? { ...t, status } : t))
     }
 
     // No result yet, or the result is for a different id (she moved from one
@@ -63,10 +84,21 @@ export function TransactionPage() {
                 {t.client?.full_name ?? 'No client'} · {t.side === 'buyer' ? 'Buyer' : 'Seller'} side ·{' '}
                 {t.status === 'active' ? 'Active' : 'Closed'}
             </p>
+            {t.status === 'closed' && (
+                <p role="status">This deal is closed. It's hidden from the dashboard.</p>
+            )}
             <p>
                 <Link to={`/transactions/${t.id}/edit`}>Edit</Link> ·{' '}
-                <a href="#transaction-report">Jump to transaction report</a>
+                <a href="#transaction-report">Jump to transaction report</a> ·{' '}
+                <button
+                    type="button"
+                    aria-disabled={statusBusy}
+                    onClick={() => handleSetStatus(t.status === 'active' ? 'closed' : 'active')}
+                >
+                    {t.status === 'active' ? 'Mark closed' : 'Reopen'}
+                </button>
             </p>
+            {statusError && <p role="alert">{statusError}</p>}
 
             <h2>Key dates</h2>
             {saveError && <p role="alert">{saveError}</p>}

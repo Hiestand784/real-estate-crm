@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 import { daysUntil, todayString, warningLevel } from './dates'
 import { FIELDS, timeKey } from './fields'
 import { keyDateLabel } from './dashboard'
-import type { Client, KeyDate, Transaction } from '../types/db'
+import type { Client, KeyDate, Transaction, TransactionStatus } from '../types/db'
 import type { FormValues } from './fields'
 import type { WarningLevel } from './dates'
 
@@ -38,6 +38,27 @@ export async function fetchTransaction(id: string): Promise<TransactionDetail | 
     if (error) throw error
     // Same promise as in dashboard.ts: this cast must match the select string.
     return data as unknown as TransactionDetail | null
+}
+
+// Close or reopen a deal. Returns false if it failed.
+// Same .select('id') check as setKeyDateDone: if row-level security hid the
+// row, Postgres updates 0 rows WITHOUT an error, and this is how we notice.
+export async function setTransactionStatus(
+    id: string,
+    status: TransactionStatus,
+): Promise<boolean> {
+    const { data, error } = await supabase
+        .from('transactions')
+        .update({ status })
+        .eq('id', id)
+        .select('id')
+
+    if (error) {
+        // Only the code: error details can contain client data.
+        console.error('setTransactionStatus failed', error.code)
+        return false
+    }
+    return data?.length === 1
 }
 
 // The reverse of columnValue in NewTransactionPage: a saved deal back into
