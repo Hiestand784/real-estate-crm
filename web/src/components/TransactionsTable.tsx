@@ -1,14 +1,21 @@
 import { Link } from 'react-router-dom'
 import { closingDate } from '../lib/dashboard'
-import type { DashboardTransaction } from '../lib/dashboard'
 import { formatDate } from '../lib/dates'
 import { Pip } from './Pip'
+import type { DashboardTransaction } from '../lib/dashboard'
+import type { ReactNode } from 'react'
 
-export function TransactionsTable({ transactions }: { transactions: DashboardTransaction[] }) {
+export function TransactionsTable({
+  transactions,
+  emptyMessage,
+}: {
+  transactions: DashboardTransaction[]
+  emptyMessage: ReactNode
+}) {
   if (transactions.length === 0) {
     return (
       <p>
-        No active transactions. <Link to="/transactions/new">Add one</Link>
+        {emptyMessage}
       </p>
     )
   }

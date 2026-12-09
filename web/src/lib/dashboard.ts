@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 import { FIELDS } from './fields'
 import { daysUntil, todayString, warningLevel } from './dates'
 import type { WarningLevel } from './dates'
-import type { Client, KeyDate, KeyDateKind, Transaction } from '../types/db'
+import type { Client, KeyDate, KeyDateKind, Transaction, TransactionStatus } from '../types/db'
 
 // Only the columns the dashboard asks for. Pick<> reuses the real types,
 // so a renamed column shows up as an error here too.
@@ -19,13 +19,15 @@ export type DashboardTransaction = Pick<
 // One request: active transactions with their client and key dates nested in.
 // Supabase follows the foreign keys; row-level security still applies to
 // every table in the query.
-export async function fetchActiveTransactions(): Promise<DashboardTransaction[]> {
+export async function fetchTransactions(
+  status: TransactionStatus,
+): Promise<DashboardTransaction[]> {
   const { data, error } = await supabase
     .from('transactions')
     .select(
       'id, property_address, side, color, client:clients(full_name), key_dates(id, kind, due_date, completed_at)',
     )
-    .eq('status', 'active')
+    .eq('status', status)
     .order('property_address')
 
   if (error) throw error

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { comingUp, fetchActiveTransactions, setKeyDateDone } from '../lib/dashboard'
-import type { DashboardTransaction } from '../lib/dashboard'
+import { comingUp, fetchTransactions, setKeyDateDone } from '../lib/dashboard'
 import { ComingUpList } from '../components/ComingUpList'
 import { TransactionsTable } from '../components/TransactionsTable'
+import { Link } from 'react-router-dom'
+import type { DashboardTransaction } from '../lib/dashboard'
 
 export function DashboardPage() {
   // null = still loading the first time
@@ -16,7 +17,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false
-    fetchActiveTransactions()
+    fetchTransactions('active')
       .then((rows) => {
         if (cancelled) return
         setTransactions(rows)
@@ -71,7 +72,14 @@ export function DashboardPage() {
       <ComingUpList items={items} busyId={busyId} onSetDone={handleSetDone} />
 
       <h2>Current transactions</h2>
-      <TransactionsTable transactions={transactions} />
+      <TransactionsTable
+        transactions={transactions}
+        emptyMessage={
+          <>
+            No active transactions. <Link to="/transactions/new">Add one</Link>
+          </>
+        }
+      />
     </section>
   )
 }
