@@ -102,3 +102,17 @@ export function comingUp(
 export function closingDate(t: DashboardTransaction): string | null {
   return t.key_dates.find((d) => d.kind === 'closing')?.due_date ?? null
 }
+
+// Closed deals list order: newest closing date first, deals without one last.
+// [...transactions] copies first: .sort() changes the array it's called on,
+// and the original here is React state, which must never be changed in place.
+export function sortByClosingDesc(transactions: DashboardTransaction[]): DashboardTransaction[] {
+  return [...transactions].sort((a, b) => {
+    const ca = closingDate(a)
+    const cb = closingDate(b)
+    if (ca === cb) return 0 // same day or both missing: keep the address order
+    if (ca === null) return 1 // a has no closing date: a goes after b
+    if (cb === null) return -1
+    return cb.localeCompare(ca) // b before a = newest first
+  })
+}

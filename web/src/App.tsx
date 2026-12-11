@@ -6,6 +6,7 @@ import { Layout } from './components/Layout'
 import { NewTransactionPage } from './pages/NewTransactionPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { EditTransactionPage } from './pages/EditTransactionPage'
+import { ClosedDealsPage } from './pages/ClosedDealsPage'
 import { TransactionPage } from './pages/TransactionPage'
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
           <Route path="transactions/new" element={<NewTransactionPage />} />
           <Route path="transactions/:id" element={<TransactionPage />} />
           <Route path="transactions/:id/edit" element={<EditTransactionPage />} />
+          <Route path="closed" element={<ClosedDealsPage />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Route>
       </Routes>

@@ -9,7 +9,8 @@ export function Layout() {
           <NavLink to="/" end>
             Dashboard
           </NavLink>{' '}
-          <NavLink to="/transactions/new">New transaction</NavLink>
+          <NavLink to="/transactions/new">New transaction</NavLink>{' '}
+          <NavLink to="/closed">Closed deals</NavLink>
         </nav>
         <button onClick={() => supabase.auth.signOut()}>Sign out</button>
       </header>
