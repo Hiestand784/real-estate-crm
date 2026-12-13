@@ -1,3 +1,6 @@
+import type { DashboardTransaction } from './dashboard'
+import type { CalendarColor, KeyDateKind } from '../types/db'
+
 // A month as plain numbers. month is 1-12
 export interface Month {
   year: number
@@ -60,4 +63,74 @@ export function monthGrid({ year, month }: Month): string[][] {
     weeks.push(week)
   }
   return weeks
+}
+
+// Calendar wording. Shorter than the form's labels so they fit in a day cell.
+// Record<...> over every kind except 'other' means a new kind added to
+// KeyDateKind is a build error here until it gets a short label.
+const SHORT_LABELS: Record<Exclude<KeyDateKind, 'other'>, string> = {
+  buyer_agency_start: 'Agency starts',
+  buyer_agency_end: 'Agency ends',
+  listing_contract_start: 'Listing created',
+  listing_contract_expires: 'Listing expires',
+  list_date: 'Listed',
+  purchase_agreement_created: 'PA created',
+  pending_date: 'Pending',
+  emd_deadline: 'EM due',
+  inspection_deadline: 'Inspection',
+  financing_deadline: 'Financing',
+  appraisal_deadline: 'Appraisal',
+  offer_expiration: 'Offer expires',
+  walkthrough: 'Walkthrough',
+  closing: 'Closing',
+  hoa_due: 'HOA bylaws',
+  buying_anniversary: 'Anniversary',
+}
+
+export interface CalendarEvent {
+  keyDateId: string
+  transactionId: string
+  color: CalendarColor | null
+  label: string
+  address: string
+  time: string | null // '14:30:00' as Postgres sends it, or null
+  done: boolean
+}
+
+// Every key date between first and last (inclusive), grouped by day.
+// 'YYYY-MM-DD' strings sort the same as the dates they stand for, so plain
+// string comparison (>=, <=, localeCompare) is a correct date comparison.
+export function eventsByDay(
+  transactions: DashboardTransaction[],
+  first: string,
+  last: string,
+): Map<string, CalendarEvent[]> {
+  const byDay = new Map<string, CalendarEvent[]>()
+
+  for (const t of transactions) {
+    for (const d of t.key_dates) {
+      if (d.due_date < first || d.due_date > last) continue
+      const event: CalendarEvent = {
+        keyDateId: d.id,
+        transactionId: t.id,
+        color: t.color,
+        label: d.kind === 'other' ? (d.label ?? 'Other') : SHORT_LABELS[d.kind],
+        address: t.property_address,
+        time: d.due_time,
+        done: d.completed_at !== null,
+      }
+      const list = byDay.get(d.due_date)
+      if (list) list.push(event)
+      else byDay.set(d.due_date, [event])
+    }
+  }
+
+  // Within a day: untimed first, then by time, then by address so the order
+  // doesn't shuffle between visits. '' sorts before any '09:00:00'.
+  for (const list of byDay.values()) {
+    list.sort(
+      (a, b) => (a.time ?? '').localeCompare(b.time ?? '') || a.address.localeCompare(b.address),
+    )
+  }
+  return byDay
 }
