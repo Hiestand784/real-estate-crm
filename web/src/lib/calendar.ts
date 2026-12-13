@@ -36,3 +36,28 @@ export function monthTitle({ year, month }: Month): string {
     year: 'numeric',
   })
 }
+
+// The days on screen for a month: whole Sunday-to-Saturday weeks, padded with
+// the end of the previous month and the start of the next.
+// Returns weeks (rows) of 'YYYY-MM-DD' strings.
+export function monthGrid({ year, month }: Month): string[][] {
+  // new Date(y, m, d) with NUMBERS is local time, which is what we want.
+  // getDay(): 0 = Sunday ... 6 = Saturday, which is also our column number.
+  const firstWeekday = new Date(year, month - 1, 1).getDay()
+  // Day 0 of the NEXT month is the last day of this one
+  const daysInMonth = new Date(year, month, 0).getDate()
+  const weekCount = Math.ceil((firstWeekday + daysInMonth) / 7)
+
+  const weeks: string[][] = []
+  for (let w = 0; w < weekCount; w++) {
+    const week: string[] = []
+    for (let col = 0; col < 7; col++) {
+      // Day numbers below 1 or past the month's end are fine: Date rolls
+      // them into the neighbouring month (day 0 = last day of last month).
+      const d = new Date(year, month - 1, 1 - firstWeekday + w * 7 + col)
+      week.push(dateString(d.getFullYear(), d.getMonth() + 1, d.getDate()))
+    }
+    weeks.push(week)
+  }
+  return weeks
+}
