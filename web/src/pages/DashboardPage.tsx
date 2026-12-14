@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { comingUp, fetchTransactions, setKeyDateDone } from '../lib/dashboard'
 import { ComingUpList } from '../components/ComingUpList'
 import { TransactionsTable } from '../components/TransactionsTable'
-import { Link } from 'react-router-dom'
+import { MonthCalendar } from '../components/MonthCalendar'
+import { eventsByDay, monthGrid, parseMonth } from '../lib/calendar'
+import { todayString } from '../lib/dates'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { DashboardTransaction } from '../lib/dashboard'
 
 export function DashboardPage() {
@@ -14,6 +17,8 @@ export function DashboardPage() {
   const [recentlyDone, setRecentlyDone] = useState<Set<string>>(() => new Set())
   const [busyId, setBusyId] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
+  // The calendar's month lives in the URL (/?month=2026-12), like on any page
+  const [searchParams] = useSearchParams()
 
   useEffect(() => {
     let cancelled = false
@@ -62,10 +67,20 @@ export function DashboardPage() {
 
   // Worked out on every render from the data, never stored separately
   const items = comingUp(transactions, recentlyDone)
+  // Calendar: the visible weeks, then only the dates that fall on them
+  const today = todayString()
+  const month = parseMonth(searchParams.get('month'), today)
+  const weeks = monthGrid(month)
+  const events = eventsByDay(transactions, weeks[0][0], weeks[weeks.length - 1][6], {
+    hideDone: true,
+    today,
+  })
 
   return (
     <section>
       <h1>Dashboard</h1>
+
+      <MonthCalendar month={month} weeks={weeks} events={events} today={today} showDeal />
 
       <h2>Coming up</h2>
       {saveError && <p role="alert">{saveError}</p>}
