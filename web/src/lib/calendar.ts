@@ -1,3 +1,5 @@
+import { daysUntil, todayString, warningLevel } from './dates'
+import type { WarningLevel } from './dates'
 import type { DashboardTransaction } from './dashboard'
 import type { CalendarColor, KeyDateKind } from '../types/db'
 
@@ -95,6 +97,13 @@ export interface CalendarEvent {
   address: string
   time: string | null // '14:30:00' as Postgres sends it, or null
   done: boolean
+  level: WarningLevel | null // null = no warning (or already done)
+  days: number // days until due; negative = overdue. For the warning words.
+}
+
+export interface EventOptions {
+  hideDone?: boolean // dashboard: true. Deal page: false, done dates show gray.
+  today?: string // for tests; normally today on her clock
 }
 
 // Every key date between first and last (inclusive), grouped by day.
@@ -104,12 +113,14 @@ export function eventsByDay(
   transactions: DashboardTransaction[],
   first: string,
   last: string,
+  { hideDone = false, today = todayString() }: EventOptions = {},
 ): Map<string, CalendarEvent[]> {
   const byDay = new Map<string, CalendarEvent[]>()
 
   for (const t of transactions) {
     for (const d of t.key_dates) {
       if (d.due_date < first || d.due_date > last) continue
+      if (hideDone && d.completed_at !== null) continue
       const event: CalendarEvent = {
         keyDateId: d.id,
         transactionId: t.id,
@@ -118,6 +129,9 @@ export function eventsByDay(
         address: t.property_address,
         time: d.due_time,
         done: d.completed_at !== null,
+        // Same rule as Coming up and the deal's date list, so they always agree
+        level: warningLevel(d.kind, d.due_date, d.completed_at, today),
+        days: daysUntil(d.due_date, today),
       }
       const list = byDay.get(d.due_date)
       if (list) list.push(event)
@@ -133,4 +147,12 @@ export function eventsByDay(
     )
   }
   return byDay
+}
+
+// The worst warning among a day's events, for the day's border.
+// Red beats yellow; no warnings at all -> null.
+export function worstLevel(events: CalendarEvent[]): WarningLevel | null {
+  if (events.some((e) => e.level === 'red')) return 'red'
+  if (events.some((e) => e.level === 'yellow')) return 'yellow'
+  return null
 }
