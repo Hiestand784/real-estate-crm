@@ -34,8 +34,14 @@ export type PaymentMethod =
 export type LoanType = 'conventional' | 'insured_conventional' | 'fha' | 'va' | 'usda'
 
 export type SaleType =
-  | 'auction' | 'estate' | 'lease' | 'private_seller'
-  | 'reo' | 'short' | 'trade_exchange' | 'traditional'
+  | 'auction'
+  | 'estate'
+  | 'lease'
+  | 'private_seller'
+  | 'reo'
+  | 'short'
+  | 'trade_exchange'
+  | 'traditional'
 
 export interface Transaction {
   id: string

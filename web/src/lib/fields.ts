@@ -376,7 +376,7 @@ export function fieldsFor(side: Side, values: FormValues): FieldDef[] {
 // Group by section, keeping the order they appear in FIELDS
 export function groupBySection(fields: FieldDef[]): Record<string, FieldDef[]> {
   return fields.reduce<Record<string, FieldDef[]>>((acc, f) => {
-    ; (acc[f.section] ??= []).push(f)
+    ;(acc[f.section] ??= []).push(f)
     return acc
   }, {})
 }

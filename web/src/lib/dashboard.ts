@@ -6,7 +6,10 @@ import type { Client, KeyDate, KeyDateKind, Transaction, TransactionStatus } fro
 
 // Only the columns the dashboard asks for. Pick<> reuses the real types,
 // so a renamed column shows up as an error here too.
-export type DashboardKeyDate = Pick<KeyDate, 'id' | 'kind' | 'label' | 'due_date' | 'due_time' | 'completed_at'>
+export type DashboardKeyDate = Pick<
+  KeyDate,
+  'id' | 'kind' | 'label' | 'due_date' | 'due_time' | 'completed_at'
+>
 
 export type DashboardTransaction = Pick<
   Transaction,

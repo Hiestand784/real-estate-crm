@@ -13,11 +13,7 @@ export function TransactionsTable({
   emptyMessage: ReactNode
 }) {
   if (transactions.length === 0) {
-    return (
-      <p>
-        {emptyMessage}
-      </p>
-    )
+    return <p>{emptyMessage}</p>
   }
 
   return (

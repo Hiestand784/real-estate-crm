@@ -89,10 +89,10 @@ export function NewTransactionPage() {
       new_client:
         clientMode === 'new'
           ? {
-            full_name: newClient.full_name.trim(),
-            email: newClient.email.trim(),
-            phone: newClient.phone.trim(),
-          }
+              full_name: newClient.full_name.trim(),
+              email: newClient.email.trim(),
+              phone: newClient.phone.trim(),
+            }
           : null,
       transaction: { side, ...result.transaction },
       key_dates: result.keyDates,

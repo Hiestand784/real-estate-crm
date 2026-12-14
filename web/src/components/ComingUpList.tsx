@@ -39,7 +39,9 @@ export function ComingUpList({ items, busyId, onSetDone }: ComingUpListProps) {
                 {item.done ? (
                   'Done ✓'
                 ) : (
-                  <span className={`badge badge-${item.level}`}>{warningText(item.level, item.days)}</span>
+                  <span className={`badge badge-${item.level}`}>
+                    {warningText(item.level, item.days)}
+                  </span>
                 )}
               </td>
               <td>{item.label}</td>
