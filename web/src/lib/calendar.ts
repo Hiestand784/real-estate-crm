@@ -156,3 +156,12 @@ export function worstLevel(events: CalendarEvent[]): WarningLevel | null {
   if (events.some((e) => e.level === 'yellow')) return 'yellow'
   return null
 }
+
+// Ids of the deals with at least one event on the visible grid, for the key.
+export function dealIdsIn(events: Map<string, CalendarEvent[]>): Set<string> {
+  const ids = new Set<string>()
+  for (const list of events.values()) {
+    for (const e of list) ids.add(e.transactionId)
+  }
+  return ids
+}

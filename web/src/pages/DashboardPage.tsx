@@ -3,9 +3,11 @@ import { comingUp, fetchTransactions, setKeyDateDone } from '../lib/dashboard'
 import { ComingUpList } from '../components/ComingUpList'
 import { TransactionsTable } from '../components/TransactionsTable'
 import { MonthCalendar } from '../components/MonthCalendar'
-import { eventsByDay, monthGrid, parseMonth } from '../lib/calendar'
+import { CalendarKey } from '../components/CalendarKey'
+import { dealIdsIn, eventsByDay, monthGrid, parseMonth } from '../lib/calendar'
 import { todayString } from '../lib/dates'
 import { Link, useSearchParams } from 'react-router-dom'
+
 import type { DashboardTransaction } from '../lib/dashboard'
 
 export function DashboardPage() {
@@ -75,13 +77,17 @@ export function DashboardPage() {
     hideDone: true,
     today,
   })
+  // Already in address order from fetchTransactions, so the key is too
+  const keyIds = dealIdsIn(events)
+  const keyDeals = transactions.filter((t) => keyIds.has(t.id))
 
   return (
     <section>
       <h1>Dashboard</h1>
-
-      <MonthCalendar month={month} weeks={weeks} events={events} today={today} showDeal />
-
+      <div className="cal-layout">
+        <MonthCalendar month={month} weeks={weeks} events={events} today={today} showDeal />
+        <CalendarKey transactions={keyDeals} />
+      </div>
       <h2>Coming up</h2>
       {saveError && <p role="alert">{saveError}</p>}
       <ComingUpList items={items} busyId={busyId} onSetDone={handleSetDone} />

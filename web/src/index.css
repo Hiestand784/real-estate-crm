@@ -118,6 +118,7 @@ body {
 }
 .calendar {
   width: 100%;
+  min-width: 42rem;
   table-layout: fixed; /* seven equal columns, whatever is in them */
   border-collapse: collapse;
 }
@@ -188,4 +189,40 @@ body {
 /* Same gray as done dates in the deal's list */
 .cal-event-done {
   color: #6b7280;
+}
+
+/* Dashboard: calendar on the left, key in a narrow column at its top right */
+.cal-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.cal-layout > :first-child {
+  flex: 1;
+  min-width: 0; /* lets the table shrink to fit instead of pushing the key off-screen */
+  overflow-x: auto;
+}
+.cal-key {
+  flex: 0 0 12rem; /* fixed width: don't grow, don't shrink */
+  font-size: 0.85em;
+}
+.cal-key ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cal-key li + li {
+  margin-top: 0.25rem;
+}
+.cal-key a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis; /* long address -> "123 Very Long St…", full text on hover */
+}
+.cal-key a:hover,
+.cal-key a:focus-visible {
+  text-decoration: underline;
 }
