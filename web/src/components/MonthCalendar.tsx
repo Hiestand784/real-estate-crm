@@ -31,57 +31,58 @@ export function MonthCalendar({ month, weeks, events, today, showDeal }: MonthCa
         <Link to={`?month=${today.slice(0, 7)}`}>Today</Link>
         <h2>{monthTitle(month)}</h2>
       </div>
-
-      <table className="calendar">
-        <thead>
-          <tr>
-            {WEEKDAYS.map((day) => (
-              <th key={day} scope="col">
-                {day}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week) => (
-            <tr key={week[0]}>
-              {week.map((day) => {
-                const dayEvents = events.get(day) ?? []
-                const worst = worstLevel(dayEvents)
-                const isToday = day === today
-                const classes = [
-                  'cal-day',
-                  !day.startsWith(shownMonth) && 'cal-outside',
-                  isToday && 'cal-today',
-                  worst && `cal-border-${worst}`,
-                ]
-                return (
-                  <td
-                    key={day}
-                    className={classes.filter(Boolean).join(' ')}
-                    aria-current={isToday ? 'date' : undefined}
-                  >
-                    <div className="cal-day-number">{Number(day.slice(8))}</div>
-                    <ul className="cal-events">
-                      {dayEvents.map((e) => (
-                        <li key={e.keyDateId} className={eventClass(e)}>
-                          {showDeal ? (
-                            <Link to={`/transactions/${e.transactionId}`} title={e.address}>
-                              <Pip color={e.color} /> <EventText event={e} />
-                            </Link>
-                          ) : (
-                            <EventText event={e} />
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                )
-              })}
+      <div className="cal-scroll">
+        <table className="calendar">
+          <thead>
+            <tr>
+              {WEEKDAYS.map((day) => (
+                <th key={day} scope="col">
+                  {day}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {weeks.map((week) => (
+              <tr key={week[0]}>
+                {week.map((day) => {
+                  const dayEvents = events.get(day) ?? []
+                  const worst = worstLevel(dayEvents)
+                  const isToday = day === today
+                  const classes = [
+                    'cal-day',
+                    !day.startsWith(shownMonth) && 'cal-outside',
+                    isToday && 'cal-today',
+                    worst && `cal-border-${worst}`,
+                  ]
+                  return (
+                    <td
+                      key={day}
+                      className={classes.filter(Boolean).join(' ')}
+                      aria-current={isToday ? 'date' : undefined}
+                    >
+                      <div className="cal-day-number">{Number(day.slice(8))}</div>
+                      <ul className="cal-events">
+                        {dayEvents.map((e) => (
+                          <li key={e.keyDateId} className={eventClass(e)}>
+                            {showDeal ? (
+                              <Link to={`/transactions/${e.transactionId}`} title={e.address}>
+                                <Pip color={e.color} /> <EventText event={e} />
+                              </Link>
+                            ) : (
+                              <EventText event={e} />
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

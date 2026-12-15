@@ -116,6 +116,12 @@ body {
   align-items: center;
   gap: 1rem;
 }
+
+/* Below 42rem the grid scrolls sideways inside this box, not the whole page */
+.cal-scroll {
+  overflow-x: auto;
+}
+
 .calendar {
   width: 100%;
   min-width: 42rem;
@@ -199,11 +205,10 @@ body {
 }
 .cal-layout > :first-child {
   flex: 1;
-  min-width: 0; /* lets the table shrink to fit instead of pushing the key off-screen */
-  overflow-x: auto;
+  min-width: 0;
 }
 .cal-key {
-  flex: 0 0 12rem; /* fixed width: don't grow, don't shrink */
+  flex: 0 0 12rem;
   font-size: 0.85em;
 }
 .cal-key ul {
