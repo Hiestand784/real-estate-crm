@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { setKeyDateDone } from '../lib/dashboard'
 import {
   rowToFormValues,
@@ -7,6 +7,9 @@ import {
   timelineItems,
   withKeyDateDone,
 } from '../lib/transaction'
+import { eventsByDay, openingMonth, monthGrid, parseMonth } from '../lib/calendar'
+import { todayString } from '../lib/dates'
+import { MonthCalendar } from '../components/MonthCalendar'
 import { KeyDateTimeline } from '../components/KeyDateTimeline'
 import { Pip } from '../components/Pip'
 import { TransactionDetails } from '../components/TransactionDetails'
@@ -25,6 +28,7 @@ export function TransactionPage() {
   const [statusBusy, setStatusBusy] = useState(false)
   const [statusError, setStatusError] = useState<string | null>(null)
   const { loaded, update } = useTransaction(id)
+  const [searchParams] = useSearchParams()
 
   async function handleSetDone(keyDateId: string, done: boolean) {
     setBusyId(keyDateId)
@@ -80,6 +84,11 @@ export function TransactionPage() {
 
   const t = loaded.transaction
   const values = rowToFormValues(t)
+  const today = todayString()
+  const monthInUrl = searchParams.get('month')
+  const month = monthInUrl ? parseMonth(monthInUrl, today) : openingMonth(t.key_dates, today)
+  const weeks = monthGrid(month)
+  const events = eventsByDay([t], weeks[0][0], weeks[weeks.length - 1][6], { today })
   return (
     <section>
       <h1>
@@ -104,7 +113,7 @@ export function TransactionPage() {
         </button>
       </p>
       {statusError && <p role="alert">{statusError}</p>}
-
+      <MonthCalendar month={month} weeks={weeks} events={events} today={today} showDeal={false} />
       <h2>Key dates</h2>
       {saveError && <p role="alert">{saveError}</p>}
       <KeyDateTimeline items={timelineItems(t)} busyId={busyId} onSetDone={handleSetDone} />
