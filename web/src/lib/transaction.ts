@@ -93,12 +93,15 @@ export interface TimelineItem {
   dueDate: string
   dueTime: string | null
   days: number
-  level: WarningLevel | null // null = no warning (or already done)
+  level: WarningLevel | null // null = no warning (done, or deal closed)
   done: boolean
+  gray: boolean // done, or the deal is closed
 }
 
 // Every key date on the deal, done or not, in date order.
 export function timelineItems(t: TransactionDetail, today: string = todayString()): TimelineItem[] {
+  // A closed deal reads as history
+  const closed = t.status === 'closed'
   return t.key_dates
     .map((d) => ({
       keyDateId: d.id,
@@ -107,8 +110,9 @@ export function timelineItems(t: TransactionDetail, today: string = todayString(
       dueDate: d.due_date,
       dueTime: d.due_time,
       days: daysUntil(d.due_date, today),
-      level: warningLevel(d.kind, d.due_date, d.completed_at, today),
+      level: closed ? null : warningLevel(d.kind, d.due_date, d.completed_at, today),
       done: d.completed_at !== null,
+      gray: closed || d.completed_at !== null,
     }))
     .sort(
       (a, b) =>

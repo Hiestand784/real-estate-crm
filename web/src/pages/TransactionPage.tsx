@@ -84,11 +84,14 @@ export function TransactionPage() {
 
   const t = loaded.transaction
   const values = rowToFormValues(t)
+  const closed = t.status === 'closed'
   const today = todayString()
   const monthInUrl = searchParams.get('month')
-  const month = monthInUrl ? parseMonth(monthInUrl, today) : openingMonth(t.key_dates, today)
+  const month = monthInUrl
+    ? parseMonth(monthInUrl, today)
+    : openingMonth(t.key_dates, today, closed)
   const weeks = monthGrid(month)
-  const events = eventsByDay([t], weeks[0][0], weeks[weeks.length - 1][6], { today })
+  const events = eventsByDay([t], weeks[0][0], weeks[weeks.length - 1][6], { today, closed })
   return (
     <section>
       <h1>

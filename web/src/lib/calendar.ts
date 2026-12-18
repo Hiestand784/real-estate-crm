@@ -20,12 +20,14 @@ export function dateString(year: number, month: number, day: number): string {
 export function openingMonth(
   keyDates: { due_date: string; completed_at: string | null }[],
   today: string,
+  closed = false,
 ): Month {
-  const open = keyDates
-    .filter((d) => d.completed_at === null)
+  const dates = keyDates
+    .filter((d) => closed || d.completed_at === null)
     .map((d) => d.due_date)
     .sort()
-  return parseMonth(open.length > 0 ? open[0].slice(0, 7) : null, today)
+  const pick = closed ? dates[dates.length - 1] : dates[0]
+  return parseMonth(pick ? pick.slice(0, 7) : null, today)
 }
 
 // Month -> '2026-12' for the URL
@@ -111,6 +113,7 @@ export interface CalendarEvent {
   address: string
   time: string | null // '14:30:00' as Postgres sends it, or null
   done: boolean
+  gray: boolean // done, or the deal is closed
   level: WarningLevel | null // null = no warning (or already done)
   days: number // days until due; negative = overdue. For the warning words.
 }
@@ -118,6 +121,7 @@ export interface CalendarEvent {
 export interface EventOptions {
   hideDone?: boolean // dashboard: true. Deal page: false, done dates show gray.
   today?: string // for tests; normally today on her clock
+  closed?: boolean // closed deal: every date gray, no warnings
 }
 
 // Every key date between first and last (inclusive), grouped by day.
@@ -127,7 +131,7 @@ export function eventsByDay(
   transactions: DashboardTransaction[],
   first: string,
   last: string,
-  { hideDone = false, today = todayString() }: EventOptions = {},
+  { hideDone = false, today = todayString(), closed = false }: EventOptions = {},
 ): Map<string, CalendarEvent[]> {
   const byDay = new Map<string, CalendarEvent[]>()
 
@@ -143,8 +147,9 @@ export function eventsByDay(
         address: t.property_address,
         time: d.due_time,
         done: d.completed_at !== null,
+        gray: closed || d.completed_at !== null,
         // Same rule as Coming up and the deal's date list, so they always agree
-        level: warningLevel(d.kind, d.due_date, d.completed_at, today),
+        level: closed ? null : warningLevel(d.kind, d.due_date, d.completed_at, today),
         days: daysUntil(d.due_date, today),
       }
       const list = byDay.get(d.due_date)

@@ -26,9 +26,9 @@ export function KeyDateTimeline({ items, busyId, onSetDone }: KeyDateTimelinePro
         {items.map((item) => {
           const busy = busyId === item.keyDateId
           // A past date with no warning (like the list date) isn't "overdue", it's just past
-          const showRelative = !item.done && (item.days >= 0 || item.level !== null)
+          const showRelative = !item.gray && (item.days >= 0 || item.level !== null)
           return (
-            <tr key={item.keyDateId} className={item.done ? 'timeline-done' : undefined}>
+            <tr key={item.keyDateId} className={item.gray ? 'timeline-done' : undefined}>
               <td>
                 {item.done
                   ? 'Done ✓'

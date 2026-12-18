@@ -88,7 +88,7 @@ export function MonthCalendar({ month, weeks, events, today, showDeal }: MonthCa
 }
 
 function eventClass(e: CalendarEvent): string | undefined {
-  if (e.done) return 'cal-event-done'
+  if (e.gray) return 'cal-event-done'
   if (e.level) return `cal-event-${e.level}`
   return undefined
 }
