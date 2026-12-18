@@ -14,8 +14,8 @@ export function dateString(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-// The month a deal page opens on: the month of its earliest date not yet
-// checked off. Every date done (or none entered) -> today's month.
+// The month a deal page opens on. Active: earliest unchecked date.
+// Closed: latest date (usually closing). Nothing to show -> today's month.
 // Sorting 'YYYY-MM-DD' strings sorts them by date, so [0] is the earliest.
 export function openingMonth(
   keyDates: { due_date: string; completed_at: string | null }[],
